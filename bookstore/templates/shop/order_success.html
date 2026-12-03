@@ -1,0 +1,94 @@
+{% extends "layouts/base.html" %}
+{% from "macros/components.html" import status_badge %}
+
+{% block title %}Đặt hàng thành công #{{ order.id }} - Nhà sách Sông Hương{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-xl-9">
+        <!-- Success Card -->
+        <div class="app-card text-center p-4 p-lg-5 mb-4">
+            <div class="empty-icon rounded-circle bg-success-subtle text-success fs-2 mx-auto mb-3" style="width:72px;height:72px"><i class="bi bi-check-lg"></i></div>
+            <h1 class="h2 fw-bold">Đặt hàng thành công!</h1>
+            <p class="text-secondary mx-auto" style="max-width:520px">
+                Cảm ơn bạn đã mua sách tại <strong>Nhà sách Sông Hương</strong>. Đơn hàng đã được tiếp nhận và đang chờ xác nhận.
+            </p>
+            <div class="d-inline-flex align-items-center gap-2 border rounded-pill px-3 py-2 bg-light">
+                <span>Mã đơn hàng:</span>
+                <strong class="text-primary">#{{ order.id }}</strong>
+                {{ status_badge(order.status) }}
+            </div>
+        </div>
+
+        <!-- Order Details Card -->
+        <div class="app-card p-4 p-lg-5">
+            <!-- Customer Info Section -->
+            <h2 class="h6 text-uppercase text-secondary fw-bold mb-3">Thông tin giao nhận</h2>
+            <div class="row g-3 bg-light border rounded-3 p-3 mb-4 small">
+                <div class="col-md-6">
+                    <div class="text-secondary">Người nhận hàng</div>
+                    <strong>{{ order.customer_name }}</strong>
+                    <div>{{ order.customer_phone }}</div>
+                    {% if order.customer_email %}
+                    <div>{{ order.customer_email }}</div>
+                    {% endif %}
+                </div>
+                <div class="col-md-6">
+                    <div class="text-secondary">Địa chỉ giao</div>
+                    <strong>{{ order.shipping_address }}</strong>
+                    <div class="mt-2">Thanh toán: <strong>{{ order.payment_method }}</strong></div>
+                    {% if order.note %}
+                    <div class="text-secondary mt-1">Ghi chú: {{ order.note }}</div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Ordered Items Table -->
+            <h2 class="h6 text-uppercase text-secondary fw-bold mb-3">Danh sách sản phẩm</h2>
+            <div class="table-responsive border rounded-3">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Sách</th>
+                            <th class="text-center">Đơn giá</th>
+                            <th class="text-center">SL</th>
+                            <th class="text-end">Thành tiền</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in order.items %}
+                        <tr>
+                            <td class="fw-semibold">{{ item.book.title }}</td>
+                            <td class="text-center">{{ item.unit_price | vnd }}</td>
+                            <td class="text-center fw-bold">{{ item.quantity }}</td>
+                            <td class="text-end fw-bold text-primary">{{ item.subtotal | vnd }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td colspan="3" class="text-end text-secondary">Tạm tính</td>
+                            <td class="text-end fw-bold">{{ order.subtotal() | vnd }}</td>
+                        </tr>
+                        <tr>
+                            <td colspan="3" class="text-end text-secondary">Phí giao hàng</td>
+                            <td class="text-end fw-bold {% if order.shipping_fee == 0 %}text-success{% endif %}">
+                                {% if order.shipping_fee == 0 %}Miễn phí{% else %}{{ order.shipping_fee | vnd }}{% endif %}
+                            </td>
+                        </tr>
+                        <tr>
+                            <td colspan="3" class="text-end fw-bold">Tổng thanh toán</td>
+                            <td class="text-end h5 text-primary mb-0">{{ order.total_amount | vnd }}</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+
+            <!-- Back to Home Action -->
+            <div class="text-center pt-4">
+                <a href="{{ url_for('shop.index') }}" class="btn btn-brand">Tiếp tục mua sách</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

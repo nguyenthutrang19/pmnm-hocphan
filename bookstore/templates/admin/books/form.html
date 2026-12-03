@@ -1,0 +1,243 @@
+{% extends "layouts/admin_base.html" %}
+{% from "macros/components.html" import render_field %}
+
+{% block title %}{% if is_edit %}Sửa sách: {{ book.title }}{% else %}Thêm sách mới{% endif %} - Quản trị{% endblock %}
+
+{% block header_title %}
+<div class="d-flex align-items-center gap-2" style="font-size: 0.95rem;">
+    <a href="{{ url_for('admin.books') }}" class="text-secondary text-decoration-none fw-normal d-inline-flex align-items-center gap-1">
+        <span>Sách</span>
+    </a>
+    <i class="bi bi-chevron-right text-secondary opacity-50" style="font-size: 0.72rem;"></i>
+    <span class="text-dark fw-bold text-truncate" style="max-width: 320px;">
+        {% if is_edit %}{{ book.title }}{% else %}Thêm sách mới{% endif %}
+    </span>
+</div>
+{% endblock %}
+
+{% block extra_head %}
+<style>
+    .book-form-wrap .form-label {
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: #334155;
+        margin-bottom: 0.35rem;
+    }
+    .book-form-wrap .form-control,
+    .book-form-wrap .form-select {
+        font-size: 0.82rem;
+        border-radius: 0.5rem;
+        padding: 0.5rem 0.75rem;
+        border-color: #dee2e6;
+    }
+    .book-form-wrap .form-control:focus,
+    .book-form-wrap .form-select:focus {
+        border-color: #196150;
+        box-shadow: 0 0 0 0.2rem rgba(25, 97, 80, 0.12);
+    }
+    .cover-preview-box {
+        position: relative;
+        width: 100%;
+        max-width: 190px;
+        aspect-ratio: 3 / 4;
+        margin: 0 auto 0.85rem;
+        background: #ffffff;
+        border: 1px dashed #cbd5e1;
+        border-radius: 0.75rem;
+        overflow: hidden;
+    }
+    .cover-preview-box img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    .cover-placeholder {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        color: #64748b;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="book-form-wrap">
+    <!-- Thanh điều hướng phía trên -->
+    <div class="d-flex align-items-center justify-content-between mb-3">
+        <a href="{{ url_for('admin.books') }}"
+           class="btn btn-light border btn-sm rounded-2 px-3 py-1.5 d-inline-flex align-items-center gap-1.5 text-dark fw-medium"
+           style="font-size: 0.8rem;">
+            <i class="bi bi-arrow-left"></i>
+            <span>Quay về danh sách</span>
+        </a>
+    </div>
+
+    <!-- Card Form chính -->
+    <div class="card kpi-card border-0 shadow-sm rounded-3 overflow-hidden">
+        <div class="card-header bg-white border-bottom py-2.5 px-4 d-flex align-items-center gap-2">
+            <i class="bi {% if is_edit %}bi-pencil-square{% else %}bi-journal-plus{% endif %}" style="color: #196150;"></i>
+            <h2 class="mb-0 fw-bold text-dark" style="font-size: 0.9rem;">
+                {% if is_edit %}Chỉnh sửa thông tin sách{% else %}Thông tin đầu sách mới{% endif %}
+            </h2>
+        </div>
+
+        <div class="card-body p-3 p-lg-4">
+            <form method="POST" enctype="multipart/form-data" novalidate>
+                {{ form.hidden_tag() }}
+
+                <div class="row g-4">
+                    <!-- Cột Trái: Form Fields (8 cols) -->
+                    <div class="col-lg-8">
+                        <!-- Tên sách (Giữ nguyên 1 dòng để không dính khoảng trắng) -->
+                        <div class="mb-3">
+                            {{ render_field(form.title, placeholder="Ví dụ: Lập trình Python cơ bản") }}
+                        </div>
+
+                        <!-- Tác giả & NXB -->
+                        <div class="row g-3 mb-3">
+                            <div class="col-sm-6">
+                                {{ render_field(form.author, placeholder="Ví dụ: Robert C. Martin") }}
+                            </div>
+                            <div class="col-sm-6">
+                                {{ render_field(form.publisher, placeholder="Ví dụ: NXB Đại học Huế") }}
+                            </div>
+                        </div>
+
+                        <!-- Danh mục & Năm XB -->
+                        <div class="row g-3 mb-3">
+                            <div class="col-sm-6">
+                                {{ render_field(form.category_id) }}
+                            </div>
+                            <div class="col-sm-6">
+                                {{ render_field(form.publication_year, placeholder="Ví dụ: 2024") }}
+                            </div>
+                        </div>
+
+                        <!-- Giá & Tồn kho -->
+                        <div class="row g-3 mb-3">
+                            <div class="col-sm-6">
+                                {{ render_field(form.price, placeholder="Ví dụ: 180000") }}
+                            </div>
+                            <div class="col-sm-6">
+                                {{ render_field(form.stock, placeholder="Ví dụ: 30") }}
+                            </div>
+                        </div>
+
+                        <!-- Mô tả -->
+                        <div class="mb-0">
+                            {{ render_field(form.description, placeholder="Nhập tóm tắt nội dung cuốn sách...") }}
+                        </div>
+                    </div>
+
+                    <!-- Cột Phải: Ảnh bìa (4 cols) -->
+                    <div class="col-lg-4">
+                        <div class="bg-light bg-opacity-75 border rounded-3 p-3 text-center h-100 d-flex flex-column justify-content-center">
+                            <div class="text-uppercase text-secondary fw-semibold mb-2" style="font-size: 0.72rem; letter-spacing: 0.05em;">
+                                Ảnh bìa sách
+                            </div>
+
+                            <!-- Preview Box -->
+                            <div class="cover-preview-box shadow-xs">
+                                {% if is_edit and book.cover_image %}
+                                <img src="{{ url_for('static', filename='uploads/books/' + book.cover_image) }}"
+                                     alt="{{ book.title }}"
+                                     id="cover-preview" />
+                                {% else %}
+                                <div id="cover-placeholder" class="cover-placeholder gap-1">
+                                    <i class="bi bi-image fs-3 opacity-50"></i>
+                                    <span style="font-size: 0.75rem;">Chưa có ảnh bìa</span>
+                                </div>
+                                <img id="cover-preview" src="" alt="" class="d-none" />
+                                {% endif %}
+                            </div>
+
+                            <!-- Nút chọn ảnh gọn gàng -->
+                            <div class="mx-auto w-100" style="max-width: 240px;">
+                                <label for="cover-file-input"
+                                       class="btn btn-white bg-white border btn-sm w-100 rounded-2 py-1.5 d-inline-flex align-items-center justify-content-center gap-1.5 text-dark fw-medium mb-2"
+                                       style="font-size: 0.78rem; cursor: pointer;">
+                                    <i class="bi bi-upload text-primary"></i>
+                                    <span>{% if is_edit and book.cover_image %}Đổi ảnh bìa khác{% else %}Chọn ảnh từ máy{% endif %}</span>
+                                </label>
+                                <input type="file"
+                                       name="cover_image"
+                                       id="cover-file-input"
+                                       class="d-none"
+                                       accept="image/png, image/jpeg, image/webp"
+                                       onchange="previewImage(this)" />
+                            </div>
+
+                            <div class="text-secondary" style="font-size: 0.72rem;">
+                                Định dạng JPG, PNG, WEBP · Tối đa 2 MB
+                            </div>
+
+                            {% if is_edit %}
+                            <div class="mt-1 fw-medium" style="font-size: 0.72rem; color: #196150;">
+                                Bỏ trống nếu muốn giữ nguyên ảnh hiện tại
+                            </div>
+                            {% endif %}
+
+                            {% if form.cover_image.errors %}
+                                {% for error in form.cover_image.errors %}
+                                <div class="text-danger mt-2" style="font-size: 0.75rem;">{{ error }}</div>
+                                {% endfor %}
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Thanh nút hành động cuối Form -->
+                <div class="d-flex align-items-center justify-content-end gap-2 pt-3 mt-4 border-top">
+                    <a href="{{ url_for('admin.books') }}"
+                       class="btn btn-light border btn-sm rounded-2 px-3 py-1.5 d-inline-flex align-items-center gap-1 text-secondary fw-medium"
+                       style="font-size: 0.8rem;">
+                        <i class="bi bi-x-lg" style="font-size: 0.72rem;"></i>
+                        <span>Huỷ bỏ</span>
+                    </a>
+                    <button type="submit"
+                            class="btn btn-brand btn-sm rounded-2 px-4 py-1.5 d-inline-flex align-items-center gap-1.5 fw-medium"
+                            style="font-size: 0.8rem;">
+                        <i class="bi bi-check2-circle"></i>
+                        <span>{% if is_edit %}Cập nhật sách{% else %}Lưu sách mới{% endif %}</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    function previewImage(input) {
+        const preview = document.getElementById("cover-preview");
+        const placeholder = document.getElementById("cover-placeholder");
+
+        if (!input.files || !input.files[0]) {
+            return;
+        }
+
+        const file = input.files[0];
+        if (!file.type.startsWith("image/")) {
+            input.value = "";
+            alert("Vui lòng chọn một file ảnh.");
+            return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = function (event) {
+            preview.src = event.target.result;
+            preview.classList.remove("d-none");
+            if (placeholder) {
+                placeholder.classList.add("d-none");
+            }
+        };
+        reader.readAsDataURL(file);
+    }
+</script>
+{% endblock %}

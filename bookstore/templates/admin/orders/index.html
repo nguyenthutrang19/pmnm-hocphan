@@ -1,0 +1,207 @@
+{% extends "layouts/admin_base.html" %}
+{% from "macros/components.html" import status_badge %}
+{% from "macros/pagination.html" import render_pagination %}
+
+{% block title %}Quản lý đơn hàng - Quản trị Nhà sách Sông Hương{% endblock %}
+{% block header_title %}Đơn hàng{% endblock %}
+
+{% block extra_head %}
+<style>
+    .order-status-tabs {
+        border-bottom: 1px solid #e2e8f0;
+        scrollbar-width: none; /* Ẩn thanh cuộn trên Firefox */
+    }
+    .order-status-tabs::-webkit-scrollbar {
+        display: none; /* Ẩn thanh cuộn trên Chrome/Safari */
+    }
+    .order-status-tabs .nav-link {
+        color: #64748b;
+        background: transparent !important;
+        border: none;
+        border-bottom: 2px solid transparent;
+        border-radius: 0;
+        padding: 0.75rem 0.25rem;
+        margin-bottom: -1px;
+        transition: color 0.2s ease, border-color 0.2s ease;
+    }
+    .order-status-tabs .nav-link:hover {
+        color: #196150;
+        border-bottom-color: rgba(25, 97, 80, 0.35);
+    }
+    .order-status-tabs .nav-link.active {
+        color: #196150 !important;
+        border-bottom-color: #196150;
+        font-weight: 600;
+    }
+    .order-status-tabs .tab-count {
+        background-color: #f1f5f9;
+        color: #64748b;
+        padding: 0.25em 0.6em;
+        transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    .order-status-tabs .nav-link.active .tab-count {
+        background-color: rgba(25, 97, 80, 0.12);
+        color: #196150;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="card kpi-card border-0 shadow-sm rounded-3 overflow-hidden">
+    <!-- Thanh Tab trạng thái:  -->
+    <div class="bg-white px-4">
+        <ul class="nav order-status-tabs gap-4 flex-nowrap overflow-x-auto" style="font-size: 0.82rem;">
+            <li class="nav-item">
+                <a class="nav-link d-inline-flex align-items-center gap-2 text-nowrap {% if status_tab == 'all' %}active{% endif %}"
+                   href="{{ url_for('admin.orders', status='all', q=search_query) }}">
+                    <span>Tất cả</span>
+                    <span class="badge rounded-pill tab-count fw-semibold" style="font-size: 0.7rem;">
+                        {{ total_orders }}
+                    </span>
+                </a>
+            </li>
+
+            <li class="nav-item">
+                <a class="nav-link d-inline-flex align-items-center gap-2 text-nowrap {% if status_tab == 'Chờ xác nhận' %}active{% endif %}"
+                   href="{{ url_for('admin.orders', status='Chờ xác nhận', q=search_query) }}">
+                    <span>Chờ xác nhận</span>
+                    <span class="badge rounded-pill tab-count fw-semibold" style="font-size: 0.7rem;">
+                        {{ status_counts.get('Chờ xác nhận', 0) }}
+                    </span>
+                </a>
+            </li>
+
+            <li class="nav-item">
+                <a class="nav-link d-inline-flex align-items-center gap-2 text-nowrap {% if status_tab == 'Đang giao' %}active{% endif %}"
+                   href="{{ url_for('admin.orders', status='Đang giao', q=search_query) }}">
+                    <span>Đang giao</span>
+                    <span class="badge rounded-pill tab-count fw-semibold" style="font-size: 0.7rem;">
+                        {{ status_counts.get('Đang giao', 0) }}
+                    </span>
+                </a>
+            </li>
+
+            <li class="nav-item">
+                <a class="nav-link d-inline-flex align-items-center gap-2 text-nowrap {% if status_tab == 'Hoàn tất' %}active{% endif %}"
+                   href="{{ url_for('admin.orders', status='Hoàn tất', q=search_query) }}">
+                    <span>Hoàn tất</span>
+                    <span class="badge rounded-pill tab-count fw-semibold" style="font-size: 0.7rem;">
+                        {{ status_counts.get('Hoàn tất', 0) }}
+                    </span>
+                </a>
+            </li>
+
+            <li class="nav-item">
+                <a class="nav-link d-inline-flex align-items-center gap-2 text-nowrap {% if status_tab == 'Đã huỷ' %}active{% endif %}"
+                   href="{{ url_for('admin.orders', status='Đã huỷ', q=search_query) }}">
+                    <span>Đã huỷ</span>
+                    <span class="badge rounded-pill tab-count fw-semibold" style="font-size: 0.7rem;">
+                        {{ status_counts.get('Đã huỷ', 0) }}
+                    </span>
+                </a>
+            </li>
+        </ul>
+    </div>
+
+    <!-- Thanh tìm kiếm thoáng nền trắng, nhiều khoảng thở -->
+    <div class="bg-white px-4 py-3 border-bottom">
+        <form method="GET" action="{{ url_for('admin.orders') }}" class="row g-2 align-items-center">
+            <input type="hidden" name="status" value="{{ status_tab }}">
+            <div class="col-sm-8 col-md-6 col-lg-5">
+                <div class="input-group input-group-sm">
+                    <span class="input-group-text bg-light border-end-0 text-secondary ps-3">
+                        <i class="bi bi-search" style="font-size: 0.78rem;"></i>
+                    </span>
+                    <input type="text" name="q" value="{{ search_query }}"
+                           class="form-control bg-light border-start-0 ps-1"
+                           style="font-size: 0.8125rem;"
+                           placeholder="Tìm mã đơn, tên khách hàng, SĐT...">
+                    {% if search_query %}
+                    <a href="{{ url_for('admin.orders', status=status_tab) }}"
+                       class="input-group-text bg-light border-start-0 text-secondary text-decoration-none pe-3"
+                       title="Xoá tìm kiếm">
+                        <i class="bi bi-x-lg" style="font-size: 0.7rem;"></i>
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="col-sm-4 col-md-auto">
+                <button type="submit" class="btn btn-brand btn-sm rounded-2 px-3 d-inline-flex align-items-center justify-content-center gap-1 fw-medium w-100" style="font-size: 0.8rem;">
+                    <span>Tìm kiếm</span>
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Bảng danh sách đơn hàng: Tăng padding lề trái/phải (px-4) và độ cao từng hàng (py-3) -->
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0" style="font-size: 0.82rem;">
+            <thead class="table-light text-secondary" style="font-size: 0.7rem; letter-spacing: 0.04em;">
+                <tr>
+                    <th class="ps-4 py-3 fw-semibold">MÃ ĐƠN</th>
+                    <th class="py-3 fw-semibold">NGÀY ĐẶT</th>
+                    <th class="py-3 fw-semibold">KHÁCH HÀNG</th>
+                    <th class="py-3 fw-semibold">ĐIỆN THOẠI</th>
+                    <th class="text-end py-3 fw-semibold">TỔNG TIỀN</th>
+                    <th class="text-center py-3 fw-semibold">TRẠNG THÁI</th>
+                    <th class="pe-4 py-3 text-end fw-semibold" style="width: 44px;"></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in orders %}
+                <tr onclick="window.location='{{ url_for('admin.order_detail', id=order.id) }}';" style="cursor: pointer;">
+                    <td class="ps-4 py-3 fw-bold" style="color: #196150;">#{{ order.id }}</td>
+                    <td class="py-3 text-secondary text-nowrap">
+                        <span class="d-inline-flex align-items-center gap-2">
+                            <i class="bi bi-calendar3" style="font-size: 0.75rem;"></i>
+                            <span>{{ order.created_at.strftime('%d/%m/%Y') }}</span>
+                        </span>
+                    </td>
+                    <td class="py-3 fw-semibold text-dark">{{ order.customer_name }}</td>
+                    <td class="py-3 text-secondary text-nowrap">
+                        <span class="d-inline-flex align-items-center gap-2">
+                            <i class="bi bi-telephone" style="font-size: 0.74rem;"></i>
+                            <span>{{ order.customer_phone }}</span>
+                        </span>
+                    </td>
+                    <td class="text-end py-3 fw-semibold text-dark text-nowrap">{{ order.total_amount | vnd }}</td>
+                    <td class="text-center py-3">
+                        {{ status_badge(order.status) }}
+                    </td>
+                    <td class="pe-4 py-3 text-end text-secondary">
+                        <i class="bi bi-chevron-right" style="font-size: 0.78rem;"></i>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7" class="text-center py-5 text-secondary">
+                        <i class="bi bi-receipt fs-3 d-block mb-2 opacity-50"></i>
+                        <span style="font-size: 0.82rem;">Không tìm thấy đơn hàng nào phù hợp.</span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Thanh tổng kết cuối bảng -->
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 px-4 py-3 bg-light border-top" style="font-size: 0.78rem;">
+        <span class="text-secondary d-inline-flex align-items-center gap-2">
+            <i class="bi bi-info-circle" style="font-size: 0.78rem;"></i>
+            <span>Bấm vào một dòng để xem chi tiết đơn hàng</span>
+        </span>
+        <div class="text-dark">
+            Tổng cộng: <span class="fw-bold">{{ filter_total_count }} đơn</span>
+            <span class="text-secondary mx-2">·</span>
+            Giá trị: <span class="fw-bold" style="color: #196150;">{{ filter_total_amount | vnd }}</span>
+        </div>
+    </div>
+
+    <!-- Phân trang -->
+    {% if pagination.pages > 1 %}
+    <div class="border-top">
+        {{ render_pagination(pagination, 'admin.orders') }}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

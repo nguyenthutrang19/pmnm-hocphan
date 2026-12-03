@@ -1,0 +1,191 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}Giỏ hàng - Nhà sách Sông Hương{% endblock %}
+
+{% block content %}
+<div>
+    <!-- Tiêu đề trang -->
+    <div class="d-flex flex-wrap align-items-baseline justify-content-between gap-2 mb-4">
+        <h1 class="h4 fw-bold mb-0">
+            Giỏ hàng của bạn
+            {% if cart_items %}
+            <span class="text-secondary fw-normal ms-1" style="font-size: 0.95rem;">
+                ({{ cart_items|length }} đầu sách)
+            </span>
+            {% endif %}
+        </h1>
+
+        {% if cart_items %}
+        <a href="{{ url_for('shop.index') }}"
+           class="text-decoration-none fw-medium d-inline-flex align-items-center gap-2"
+           style="font-size: 0.85rem; color: var(--brand);">
+            <i class="bi bi-arrow-left"></i>
+            <span>Tiếp tục chọn sách</span>
+        </a>
+        {% endif %}
+    </div>
+
+    {% if cart_items %}
+    <div class="app-card bg-white border rounded-4 shadow-sm overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0" style="font-size: 0.85rem;">
+                <thead class="table-light text-secondary" style="font-size: 0.72rem; letter-spacing: 0.04em;">
+                    <tr>
+                        <th class="ps-4 py-3 fw-semibold">SÁCH</th>
+                        <th class="py-3 fw-semibold">ĐƠN GIÁ</th>
+                        <th class="text-center py-3 fw-semibold">SỐ LƯỢNG</th>
+                        <th class="text-end py-3 fw-semibold">THÀNH TIỀN</th>
+                        <th class="text-end pe-4 py-3 fw-semibold" style="width: 64px;"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in cart_items %}
+                    <tr>
+                        <!-- Thông tin sách -->
+                        <td class="ps-4 py-3">
+                            <div class="d-flex align-items-center gap-3">
+                                <a href="{{ url_for('shop.book_detail', id=item.book.id) }}"
+                                   class="flex-shrink-0 text-decoration-none"
+                                   style="width: 52px; height: 70px;">
+                                    {% if item.book.cover_image %}
+                                    <img src="{{ url_for('static', filename='uploads/books/' + item.book.cover_image) }}"
+                                         class="w-100 h-100 rounded-2 border" style="object-fit: cover;"
+                                         alt="{{ item.book.title }}">
+                                    {% else %}
+                                    <div class="w-100 h-100 bg-light rounded-2 border d-flex align-items-center justify-content-center">
+                                        <i class="bi bi-book text-secondary opacity-75"></i>
+                                    </div>
+                                    {% endif %}
+                                </a>
+                                <div class="min-w-0">
+                                    <a class="fw-semibold text-dark text-decoration-none d-block mb-1"
+                                       href="{{ url_for('shop.book_detail', id=item.book.id) }}">
+                                        {{ item.book.title }}
+                                    </a>
+                                    <div class="text-secondary" style="font-size: 0.78rem;">
+                                        {{ item.book.author }}
+                                    </div>
+                                    {% if item.book.stock < 5 %}
+                                    <div class="text-danger fw-medium mt-1" style="font-size: 0.74rem;">
+                                        Chỉ còn {{ item.book.stock }} cuốn trong kho
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </td>
+
+                        <!-- Đơn giá -->
+                        <td class="py-3 text-secondary text-nowrap">
+                            {{ item.unit_price | vnd }}
+                        </td>
+
+                        <!-- Bộ chọn số lượng (- / +) -->
+                        <td class="text-center py-3">
+                            <div class="qty-control">
+                                <form method="POST" action="{{ url_for('shop.update_cart_item', book_id=item.book.id) }}" class="m-0">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <input type="hidden" name="action" value="decrease">
+                                    <button type="submit" title="Giảm số lượng">
+                                        <i class="bi bi-dash" style="font-size: 0.9rem;"></i>
+                                    </button>
+                                </form>
+
+                                <span class="qty-value" style="font-size: 0.85rem;">
+                                    {{ item.quantity }}
+                                </span>
+
+                                <form method="POST" action="{{ url_for('shop.update_cart_item', book_id=item.book.id) }}" class="m-0">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <input type="hidden" name="action" value="increase">
+                                    <button type="submit"
+                                            title="Tăng số lượng"
+                                            {% if item.quantity >= item.book.stock %}disabled class="opacity-25"{% endif %}>
+                                        <i class="bi bi-plus" style="font-size: 0.9rem;"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+
+                        <!-- Thành tiền -->
+                        <td class="text-end py-3 fw-bold text-dark text-nowrap">
+                            {{ item.subtotal | vnd }}
+                        </td>
+
+                        <!-- Nút xoá gọn gàng -->
+                        <td class="text-end pe-4 py-3">
+                            <form method="POST" action="{{ url_for('shop.remove_cart_item', book_id=item.book.id) }}" class="m-0">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit"
+                                        onclick="return confirm('Bạn có chắc chắn muốn bỏ cuốn này khỏi giỏ hàng?')"
+                                        class="btn btn-light border btn-sm rounded-2 px-2 py-1 text-danger"
+                                        title="Xoá khỏi giỏ hàng">
+                                    <i class="bi bi-trash3" style="font-size: 0.8rem;"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Thanh tổng kết giá trị -->
+        <div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-2 px-4 py-3 bg-light border-top">
+            <span class="text-secondary d-inline-flex align-items-center gap-2" style="font-size: 0.8rem;">
+                <i class="bi bi-info-circle"></i>
+                <span>Giá sách đã bao gồm VAT. Phí vận chuyển sẽ được tính ở bước đặt hàng.</span>
+            </span>
+            <div class="d-flex align-items-baseline gap-2">
+                <span class="text-secondary fw-medium" style="font-size: 0.85rem;">Tạm tính:</span>
+                <span class="h5 fw-bold mb-0" style="color: var(--brand);">
+                    {{ total_amount | vnd }}
+                </span>
+            </div>
+        </div>
+
+        <!-- Thanh nút hành động cuối giỏ hàng -->
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 px-4 py-3 bg-white border-top">
+            <form method="POST" action="{{ url_for('shop.clear_cart') }}" class="m-0">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit"
+                        onclick="return confirm('Bạn có chắc chắn muốn xoá toàn bộ giỏ hàng không?')"
+                        class="btn btn-link btn-sm text-danger text-decoration-none fw-medium p-0 d-inline-flex align-items-center gap-1"
+                        style="font-size: 0.82rem;">
+                    <i class="bi bi-trash3"></i>
+                    <span>Xoá toàn bộ giỏ hàng</span>
+                </button>
+            </form>
+
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <a href="{{ url_for('shop.index') }}"
+                   class="btn btn-light border btn-sm rounded-3 px-3 py-2 fw-medium text-dark"
+                   style="font-size: 0.84rem;">
+                    Tiếp tục mua sách
+                </a>
+                <a href="{{ url_for('shop.checkout') }}"
+                   class="btn btn-brand btn-sm rounded-3 px-4 py-2 fw-medium d-inline-flex align-items-center gap-2"
+                   style="font-size: 0.85rem;">
+                    <span>Tiến hành đặt hàng</span>
+                    <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    {% else %}
+    <!-- Empty Cart State: Đồng bộ với Empty State trang Danh sách sách -->
+    <div class="app-card bg-white border rounded-4 text-center py-5 px-3">
+        <div class="empty-icon rounded-circle bg-light text-secondary fs-3 mx-auto mb-3 d-flex align-items-center justify-content-center" style="width: 72px; height: 72px;">
+            <i class="bi bi-bag"></i>
+        </div>
+        <h2 class="h5 fw-bold">Giỏ hàng của bạn đang trống</h2>
+        <p class="small text-secondary mb-4">
+            Hãy khám phá kho sách phong phú của Nhà sách Sông Hương và chọn cuốn sách yêu thích.
+        </p>
+        <a href="{{ url_for('shop.index') }}" class="btn btn-brand btn-sm px-4 py-2 rounded-3">
+            Khám phá sách ngay
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

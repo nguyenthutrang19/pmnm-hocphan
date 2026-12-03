@@ -1,0 +1,240 @@
+{% extends "layouts/admin_base.html" %}
+{% from "macros/components.html" import status_badge %}
+
+{% block title %}Tổng quan Quản trị - Nhà sách Sông Hương{% endblock %}
+{% block header_title %}Tổng quan{% endblock %}
+
+{% block content %}
+<!-- Hàng 1: 4 thẻ KPI nhỏ gọn, vừa vặn 1 dòng -->
+<div class="row g-3 mb-4">
+    <!-- Tổng đầu sách -->
+    <div class="col-sm-6 col-xl-3">
+        <div class="kpi-card card border-0 shadow-sm rounded-3 h-100">
+            <div class="card-body p-3 d-flex align-items-center justify-content-between gap-2">
+                <div class="min-w-0">
+                    <div class="text-secondary fw-semibold text-uppercase text-truncate mb-1" style="font-size: 0.68rem; letter-spacing: 0.04em;">Đầu sách</div>
+                    <div class="fs-5 mb-0 fw-bold text-dark lh-sm">{{ total_books }}</div>
+                </div>
+                <div class="rounded-3 bg-primary-subtle text-primary d-flex align-items-center justify-content-center flex-shrink-0" style="width: 38px; height: 38px;">
+                    <i class="bi bi-journal-bookmark fs-6"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Đơn chờ xác nhận -->
+    <div class="col-sm-6 col-xl-3">
+        <div class="kpi-card card border-0 shadow-sm rounded-3 h-100">
+            <div class="card-body p-3 d-flex align-items-center justify-content-between gap-2">
+                <div class="min-w-0">
+                    <div class="text-secondary fw-semibold text-uppercase text-truncate mb-1" style="font-size: 0.68rem; letter-spacing: 0.04em;">Chờ xác nhận</div>
+                    <div class="fs-5 mb-0 fw-bold text-warning-emphasis lh-sm">{{ pending_orders }}</div>
+                </div>
+                <div class="rounded-3 bg-warning-subtle text-warning-emphasis d-flex align-items-center justify-content-center flex-shrink-0" style="width: 38px; height: 38px;">
+                    <i class="bi bi-hourglass-split fs-6"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Doanh thu tháng -->
+    <div class="col-sm-6 col-xl-3">
+        <div class="kpi-card card border-0 shadow-sm rounded-3 h-100">
+            <div class="card-body p-3 d-flex align-items-center justify-content-between gap-2">
+                <div class="min-w-0">
+                    <div class="text-secondary fw-semibold text-uppercase text-truncate mb-1" style="font-size: 0.68rem; letter-spacing: 0.04em;">Doanh thu T{{ current_month }}</div>
+                    <div class="fs-5 mb-0 fw-bold text-success text-nowrap lh-sm">{{ monthly_revenue | vnd }}</div>
+                </div>
+                <div class="rounded-3 bg-success-subtle text-success d-flex align-items-center justify-content-center flex-shrink-0" style="width: 38px; height: 38px;">
+                    <i class="bi bi-wallet2 fs-6"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sắp hết hàng -->
+    <div class="col-sm-6 col-xl-3">
+        <div class="kpi-card card border-0 shadow-sm rounded-3 h-100">
+            <div class="card-body p-3 d-flex align-items-center justify-content-between gap-2">
+                <div class="min-w-0">
+                    <div class="text-secondary fw-semibold text-uppercase text-truncate mb-1" style="font-size: 0.68rem; letter-spacing: 0.04em;">Sắp hết (≤ 5)</div>
+                    <div class="fs-5 mb-0 fw-bold text-danger lh-sm">{{ low_stock_count }}</div>
+                </div>
+                <div class="rounded-3 bg-danger-subtle text-danger d-flex align-items-center justify-content-center flex-shrink-0" style="width: 38px; height: 38px;">
+                    <i class="bi bi-exclamation-triangle fs-6"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Hàng 2: Đơn hàng mới + Cảnh báo kho & Biểu đồ -->
+<div class="row g-3">
+    <!-- Cột trái: Đơn hàng mới nhất -->
+    <div class="col-lg-7">
+        <div class="card kpi-card border-0 shadow-sm rounded-3 h-100 overflow-hidden">
+            <div class="card-header bg-white border-bottom py-2.5 px-3 d-flex justify-content-between align-items-center">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-receipt-cutoff text-primary small"></i>
+                    <h3 class="mb-0 fw-bold text-dark" style="font-size: 0.9rem;">Đơn hàng mới nhất</h3>
+                </div>
+                <a class="text-decoration-none d-inline-flex align-items-center gap-1 fw-medium" style="font-size: 0.8rem;" href="{{ url_for('admin.orders') }}">
+                    <span>Xem tất cả</span>
+                    <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+            <div class="card-body p-0">
+                {% if latest_orders %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0" style="font-size: 0.85rem;">
+                        <thead class="table-light text-secondary" style="font-size: 0.7rem;">
+                            <tr>
+                                <th class="ps-3 py-2 fw-semibold">MÃ ĐƠN</th>
+                                <th class="py-2 fw-semibold">KHÁCH HÀNG</th>
+                                <th class="text-end py-2 fw-semibold">TỔNG TIỀN</th>
+                                <th class="text-center pe-3 py-2 fw-semibold">TRẠNG THÁI</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for order in latest_orders %}
+                            <tr class="cursor-pointer" onclick="window.location='{{ url_for('admin.order_detail', id=order.id) }}'">
+                                <td class="ps-3 py-2.5 fw-bold text-primary">#{{ order.id }}</td>
+                                <td class="py-2.5">
+                                    <div class="fw-semibold text-dark lh-sm">{{ order.customer_name }}</div>
+                                    <div class="text-secondary" style="font-size: 0.75rem;">{{ order.customer_phone }}</div>
+                                </td>
+                                <td class="text-end py-2.5 fw-semibold text-dark text-nowrap">{{ order.total_amount | vnd }}</td>
+                                <td class="text-center pe-3 py-2.5">
+                                    {{ status_badge(order.status) }}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-5 text-secondary">
+                    <i class="bi bi-inbox fs-3 d-block mb-1 opacity-50"></i>
+                    <span style="font-size: 0.82rem;">Chưa có đơn hàng nào.</span>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Cột phải: Sắp hết hàng & Biểu đồ doanh thu -->
+    <div class="col-lg-5 d-flex flex-column gap-3">
+        <!-- Card Sắp hết hàng -->
+        <div class="card kpi-card border-0 shadow-sm rounded-3 overflow-hidden">
+            <div class="card-header bg-white border-bottom py-2.5 px-3 d-flex justify-content-between align-items-center">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-box-seam text-danger small"></i>
+                    <h3 class="mb-0 fw-bold text-dark" style="font-size: 0.9rem;">Sắp hết hàng (≤ 5)</h3>
+                </div>
+                <a class="text-decoration-none d-inline-flex align-items-center gap-1 fw-medium" style="font-size: 0.8rem;" href="{{ url_for('admin.books', stock_filter='low_stock') }}">
+                    <span>Nhập thêm</span>
+                    <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+            <div class="card-body px-3 py-1">
+                {% if low_stock_books %}
+                <div class="list-group list-group-flush" style="font-size: 0.85rem;">
+                    {% for book in low_stock_books %}
+                    <div class="list-group-item px-0 py-2 d-flex align-items-center justify-content-between gap-3">
+                        <a class="text-dark fw-medium text-decoration-none text-truncate" href="{{ url_for('admin.book_edit', id=book.id) }}" title="{{ book.title }}">
+                            {{ book.title }}
+                        </a>
+                        <span class="badge rounded-pill flex-shrink-0 {% if book.stock == 0 %}text-bg-danger{% else %}bg-warning-subtle text-warning-emphasis border border-warning-subtle{% endif %}" style="font-size: 0.72rem;">
+                            {% if book.stock == 0 %}Hết hàng{% else %}Còn {{ book.stock }}{% endif %}
+                        </span>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center py-4 text-secondary">
+                    <i class="bi bi-check2-circle fs-4 text-success d-block mb-1"></i>
+                    <span style="font-size: 0.82rem;">Kho sách ổn định, chưa có đầu sách sắp hết.</span>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Card Biểu đồ doanh thu 7 ngày -->
+        <div class="card kpi-card border-0 shadow-sm rounded-3 flex-grow-1 overflow-hidden">
+            <div class="card-header bg-white border-bottom py-2.5 px-3 d-flex align-items-center justify-content-between">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-bar-chart-line text-success small"></i>
+                    <h3 class="mb-0 fw-bold text-dark" style="font-size: 0.9rem;">Doanh thu 7 ngày qua</h3>
+                </div>
+                <span class="badge text-bg-light border text-secondary fw-normal" style="font-size: 0.7rem;">VNĐ</span>
+            </div>
+            <div class="card-body p-3" style="min-height: 220px;">
+                <canvas id="revenueChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const ctx = document.getElementById('revenueChart');
+        if (ctx) {
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: {{ chart_days | tojson }},
+                    datasets: [{
+                        label: 'Doanh thu',
+                        data: {{ chart_values | tojson }},
+                        backgroundColor: '#1e293b',
+                        hoverBackgroundColor: '#0f172a',
+                        borderRadius: 6,
+                        maxBarThickness: 28
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#0f172a',
+                            padding: 8,
+                            cornerRadius: 6,
+                            callbacks: {
+                                label: function(context) {
+                                    return ' ' + context.raw.toLocaleString('vi-VN') + ' đ';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            border: { display: false },
+                            ticks: {
+                                color: '#64748b',
+                                font: { size: 11 },
+                                callback: function(value) {
+                                    return (value / 1000).toLocaleString('vi-VN') + 'k';
+                                }
+                            },
+                            grid: { color: '#f1f5f9' }
+                        },
+                        x: {
+                            border: { display: false },
+                            ticks: {
+                                color: '#64748b',
+                                font: { size: 11 }
+                            },
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}

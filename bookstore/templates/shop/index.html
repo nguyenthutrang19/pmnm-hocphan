@@ -1,0 +1,129 @@
+{% extends "layouts/base.html" %}
+{% from "macros/pagination.html" import render_pagination %}
+
+{% block title %}Danh sách sách - Nhà sách Sông Hương{% endblock %}
+
+{% block content %}
+<div>
+    <!-- Filter & Search Bar: Gom gọn thành thanh công cụ liền mạch -->
+    <div class="filter-card bg-white border rounded-4 shadow-sm p-3 p-lg-4 mb-4">
+        <form method="GET" action="{{ url_for('shop.index') }}" class="row g-2 g-lg-3 align-items-center">
+            <!-- Search Input với icon kính lúp tích hợp -->
+            <div class="col-lg-6">
+                <div class="input-group">
+                    <span class="input-group-text bg-light border-end-0 text-secondary ps-3">
+                        <i class="bi bi-search"></i>
+                    </span>
+                    <input type="text" name="q" value="{{ search_query }}" class="form-control bg-light border-start-0 ps-2" placeholder="Tìm tên sách, tác giả...">
+                </div>
+            </div>
+
+            <!-- Category Dropdown với icon lọc -->
+            <div class="col-sm-8 col-lg-4">
+                <div class="input-group">
+                    <span class="input-group-text bg-light border-end-0 text-secondary ps-3">
+                        <i class="bi bi-grid"></i>
+                    </span>
+                    <select name="category_id" class="form-select bg-light border-start-0 ps-2">
+                        <option value="">Tất cả danh mục</option>
+                        {% for cat in categories %}
+                        <option value="{{ cat.id }}" {% if current_category == cat.id %}selected{% endif %}>{{ cat.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <!-- Submit Button -->
+            <div class="col-sm-4 col-lg-2 d-grid">
+                <button type="submit" class="btn btn-brand fw-medium">Tìm kiếm</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Book Grid -->
+    {% if books %}
+    <div class="row g-4">
+        {% for book in books %}
+        <div class="col-6 col-md-4 col-xl-3">
+            <article class="card book-card h-100 border-0 shadow-sm rounded-4 overflow-hidden">
+                <!-- Book Cover + Badge trạng thái gọn ở góc -->
+                <div class="position-relative bg-light">
+                    <a href="{{ url_for('shop.book_detail', id=book.id) }}" class="text-decoration-none d-block">
+                        {% if book.cover_image %}
+                        <img src="{{ url_for('static', filename='uploads/books/' + book.cover_image) }}" class="card-img-top book-cover" alt="{{ book.title }}">
+                        {% else %}
+                        <div class="book-cover-placeholder d-flex flex-column align-items-center justify-content-center text-secondary gap-2 py-5">
+                            <i class="bi bi-book fs-1 opacity-50"></i>
+                            <span class="small opacity-75">Chưa có ảnh bìa</span>
+                        </div>
+                        {% endif %}
+                    </a>
+
+                    {% if book.stock <= 0 %}
+                    <span class="position-absolute top-0 end-0 m-2 badge rounded-pill text-bg-dark opacity-75">Hết hàng</span>
+                    {% endif %}
+                </div>
+
+                <!-- Card Body -->
+                <div class="card-body d-flex flex-column p-3">
+                    <!-- Category: Chuyển thành text nhỏ tinh tế thay vì đóng khung badge thô -->
+                    <div class="text-uppercase text-secondary fw-semibold mb-1" style="font-size: 0.7rem; letter-spacing: 0.04em;">
+                        {{ book.category.name }}
+                    </div>
+
+                    <!-- Book Title (Giới hạn tối đa 2 dòng để các thẻ đều tăm tắp) -->
+                    <h2 class="h6 book-title fw-bold mb-1" style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
+                        <a class="text-decoration-none text-dark" href="{{ url_for('shop.book_detail', id=book.id) }}" title="{{ book.title }}">{{ book.title }}</a>
+                    </h2>
+
+                    <!-- Author Name -->
+                    <p class="small text-secondary text-truncate mb-3">{{ book.author }}</p>
+
+                    <!-- Price & Stock Info -->
+                    <div class="d-flex align-items-baseline justify-content-between mt-auto pt-2 border-top mb-3">
+                        <span class="book-price fw-bold fs-6 text-dark">{{ book.price | vnd }}</span>
+                        {% if book.stock > 0 %}
+                        <span class="text-secondary" style="font-size: 0.75rem;">Còn {{ book.stock }}</span>
+                        {% endif %}
+                    </div>
+
+                    <!-- Action Button -->
+                    {% if book.stock > 0 %}
+                    <form method="POST" action="{{ url_for('shop.add_to_cart_quick') }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="book_id" value="{{ book.id }}">
+                        <input type="hidden" name="return_url" value="{{ request.full_path }}">
+                        <button type="submit" class="btn btn-brand btn-sm w-100 rounded-3 py-2 fw-medium d-inline-flex align-items-center justify-content-center gap-1">
+                            <i class="bi bi-bag-plus"></i>
+                            <span>Thêm vào giỏ</span>
+                        </button>
+                    </form>
+                    {% else %}
+                    <button type="button" class="btn btn-light text-secondary border btn-sm w-100 rounded-3 py-2" disabled>
+                        Tạm hết hàng
+                    </button>
+                    {% endif %}
+                </div>
+            </article>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Pagination -->
+    <div class="mt-4">
+        {{ render_pagination(pagination, 'shop.index') }}
+    </div>
+
+    {% else %}
+    <!-- Empty State: Đã căn giữa chuẩn icon -->
+    <div class="app-card bg-white border rounded-4 text-center py-5 px-3">
+        <div class="empty-icon rounded-circle bg-light text-secondary fs-3 mx-auto mb-3 d-flex align-items-center justify-content-center" style="width:72px;height:72px">
+            <i class="bi bi-journal-x"></i>
+        </div>
+        <h2 class="h5 fw-bold">Không tìm thấy cuốn sách nào</h2>
+        <p class="small text-secondary mb-4">Thử thay đổi từ khoá tìm kiếm hoặc chọn danh mục khác.</p>
+        <a href="{{ url_for('shop.index') }}" class="btn btn-brand btn-sm px-4 py-2 rounded-3">Xem tất cả sách</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,157 @@
+{% extends "layouts/admin_base.html" %}
+{% from "macros/components.html" import render_field %}
+
+{% block title %}Danh mục sách - Quản trị Nhà sách Sông Hương{% endblock %}
+{% block header_title %}Danh mục sách{% endblock %}
+
+{% block content %}
+<div class="row g-3 align-items-start">
+    <!-- Cột Trái: Bảng Danh mục sách (7 cols) -->
+    <div class="col-lg-7">
+        <div class="card kpi-card border-0 shadow-sm rounded-3 overflow-hidden">
+            <div class="card-header bg-white border-bottom py-2.5 px-3 d-flex align-items-center justify-content-between">
+                <div class="d-flex align-items-center gap-2">
+                    <h2 class="mb-0 fw-bold text-dark" style="font-size: 0.9rem;">
+                        Danh sách danh mục
+                        <span class="badge rounded-pill text-bg-light border text-secondary fw-semibold ms-1" style="font-size: 0.72rem;">
+                            {{ categories_data|length }}
+                        </span>
+                    </h2>
+                </div>
+            </div>
+
+            {% if categories_data %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0" style="font-size: 0.8125rem;">
+                    <thead class="table-light text-secondary" style="font-size: 0.7rem; letter-spacing: 0.03em;">
+                        <tr>
+                            <th class="ps-3 py-2 fw-semibold">TÊN DANH MỤC</th>
+                            <th class="text-center py-2 fw-semibold">SỐ SÁCH</th>
+                            <th class="text-center pe-3 py-2 fw-semibold">THAO TÁC</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for cat, count in categories_data %}
+                        <tr class="{% if edit_category and edit_category.id == cat.id %}table-active{% endif %}">
+                            <!-- Tên danh mục (click sang trang sách đã lọc) -->
+                            <td class="ps-3 py-2.5">
+                                <div class="d-flex align-items-start gap-2">
+                                    <div class="min-w-0">
+                                        <a href="{{ url_for('admin.books', category_id=cat.id) }}"
+                                           class="fw-semibold text-dark text-decoration-none d-block lh-sm mb-0.5"
+                                           style="font-size: 0.84rem;"
+                                           title="Xem sách trong danh mục này">
+                                            {{ cat.name }}
+                                        </a>
+                                        {% if cat.description %}
+                                        <div class="text-secondary text-truncate" style="font-size: 0.74rem; max-width: 280px;" title="{{ cat.description }}">
+                                            {{ cat.description }}
+                                        </div>
+                                        {% else %}
+                                        <div class="text-secondary opacity-50 fst-italic" style="font-size: 0.72rem;">
+                                            Chưa có mô tả
+                                        </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </td>
+
+                            <!-- Số sách -->
+                            <td class="text-center py-2.5">
+                                {% if count == 0 %}
+                                <span class="badge rounded-pill bg-light text-secondary border fw-normal" style="font-size: 0.72rem;">
+                                    0 cuốn
+                                </span>
+                                {% else %}
+                                <a href="{{ url_for('admin.books', category_id=cat.id) }}"
+                                   class="badge rounded-pill bg-primary-subtle text-primary border border-primary-subtle fw-semibold text-decoration-none"
+                                   style="font-size: 0.72rem;" title="Xem danh sách sách">
+                                    {{ count }} cuốn
+                                </a>
+                                {% endif %}
+                            </td>
+
+                            <!-- Thao tác (Sửa, Xoá) -->
+                            <td class="text-center pe-3 py-2.5">
+                                <div class="d-inline-flex align-items-center gap-1">
+                                    <a href="{{ url_for('admin.categories', edit_id=cat.id) }}"
+                                       class="btn btn-light border btn-sm px-2 py-1 rounded-2 text-dark d-inline-flex align-items-center gap-1"
+                                       style="font-size: 0.75rem;" title="Chỉnh sửa danh mục">
+                                        <i class="bi bi-pencil-square text-primary"></i>
+                                        <span>Sửa</span>
+                                    </a>
+
+                                    <form method="POST" action="{{ url_for('admin.category_delete', id=cat.id) }}" class="d-inline">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <button type="submit"
+                                                onclick="return confirm('Bạn có chắc chắn muốn xoá danh mục {{ cat.name }}?')"
+                                                class="btn btn-light border btn-sm px-2 py-1 rounded-2 text-danger d-inline-flex align-items-center"
+                                                style="font-size: 0.75rem;" title="Xoá danh mục">
+                                            <i class="bi bi-trash3"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-5 text-secondary">
+                <i class="bi bi-tags fs-3 d-block mb-1 opacity-50"></i>
+                <span style="font-size: 0.82rem;">Chưa có danh mục sách nào.</span>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Cột Phải: Form Thêm / Sửa Danh mục (5 cols) -->
+    <div class="col-lg-5">
+        <div class="card kpi-card border-0 shadow-sm rounded-3 overflow-hidden">
+            <div class="card-header bg-white border-bottom py-2.5 px-3 d-flex align-items-center justify-content-between gap-2">
+                <div class="d-flex align-items-center gap-2 min-w-0">
+                    {% if edit_category %}
+                    <i class="bi bi-pencil-square text-warning-emphasis small flex-shrink-0"></i>
+                    <h3 class="mb-0 fw-bold text-dark text-truncate" style="font-size: 0.9rem;">
+                        Sửa: {{ edit_category.name }}
+                    </h3>
+                    {% else %}
+                    <h3 class="mb-0 fw-bold text-dark" style="font-size: 0.9rem;">
+                        Thêm danh mục mới
+                    </h3>
+                    {% endif %}
+                </div>
+
+                {% if edit_category %}
+                <a href="{{ url_for('admin.categories') }}"
+                   class="btn btn-light border btn-sm px-2 py-1 rounded-2 text-secondary d-inline-flex align-items-center gap-1 flex-shrink-0"
+                   style="font-size: 0.74rem;">
+                    <i class="bi bi-x-lg" style="font-size: 0.68rem;"></i>
+                    <span>Huỷ</span>
+                </a>
+                {% endif %}
+            </div>
+
+            <div class="card-body p-3" style="font-size: 0.8125rem;">
+                <form method="POST" action="{{ request.full_path }}" novalidate>
+                    {{ form.hidden_tag() }}
+
+                    {{ render_field(form.name, placeholder="Ví dụ: Lập trình, Kinh tế...") }}
+                    {{ render_field(form.description, placeholder="Mô tả danh mục (tuỳ chọn)...") }}
+
+                    <button type="submit" class="btn btn-brand w-100 btn-sm rounded-2 py-2 mt-1 fw-medium d-inline-flex align-items-center justify-content-center gap-1" style="font-size: 0.8rem;">
+                        {% if edit_category %}
+                        <i class="bi bi-check2"></i>
+                        <span>Lưu thay đổi</span>
+                        {% else %}
+                        <i class="bi bi-plus-lg"></i>
+                        <span>Thêm danh mục</span>
+                        {% endif %}
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

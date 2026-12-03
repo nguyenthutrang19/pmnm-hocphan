@@ -1,0 +1,67 @@
+{% macro render_pagination(pagination, endpoint) %}
+{% if pagination.pages > 1 %}
+<nav aria-label="Phân trang" class="d-flex flex-column flex-sm-row align-items-center justify-content-between gap-2 px-3 py-3 bg-white">
+    <p class="text-secondary mb-0" style="font-size: 0.78rem;">
+        Hiển thị <span class="fw-semibold text-dark">{{ (pagination.page - 1) * pagination.per_page + 1 }}</span>–<span class="fw-semibold text-dark">{{ [pagination.page * pagination.per_page, pagination.total]|min }}</span>
+        trên <span class="fw-semibold text-dark">{{ pagination.total }}</span> kết quả
+    </p>
+
+    <ul class="pagination pagination-sm mb-0 align-items-center gap-1" style="font-size: 0.78rem;">
+        <!-- Nút Trang trước -->
+        <li class="page-item {% if not pagination.has_prev %}disabled{% endif %}">
+            {% if pagination.has_prev %}
+            <a class="page-link rounded-2 d-inline-flex align-items-center justify-content-center gap-1 px-3 border-0 bg-light text-dark"
+               style="height: 30px;"
+               href="{{ url_for(endpoint, page=pagination.prev_num, **filtered_args(request.args, 'page')) }}"
+               title="Trang trước">
+                <i class="bi bi-chevron-left" style="font-size: 0.7rem;"></i>
+                <span class="d-none d-md-inline">Trước</span>
+            </a>
+            {% else %}
+            <span class="page-link rounded-2 d-inline-flex align-items-center justify-content-center gap-1 px-3 border-0 bg-light text-secondary opacity-50"
+                  style="height: 30px;">
+                <i class="bi bi-chevron-left" style="font-size: 0.7rem;"></i>
+                <span class="d-none d-md-inline">Trước</span>
+            </span>
+            {% endif %}
+        </li>
+
+        <!-- Các số trang (vuông vức 30x30px, tự giãn ngang khi 2 chữ số) -->
+        {% for p in pagination.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=1) %}
+            {% if p %}
+            <li class="page-item {% if p == pagination.page %}active{% endif %}">
+                <a class="page-link rounded-2 border-0 px-2 d-inline-flex align-items-center justify-content-center fw-semibold {% if p != pagination.page %}text-secondary bg-light bg-opacity-75{% endif %}"
+                   style="min-width: 30px; height: 30px;"
+                   href="{{ url_for(endpoint, page=p, **filtered_args(request.args, 'page')) }}">
+                    {{ p }}
+                </a>
+            </li>
+            {% else %}
+            <li class="page-item disabled">
+                <span class="page-link border-0 bg-transparent text-secondary px-1 d-inline-flex align-items-center justify-content-center" style="height: 30px;">…</span>
+            </li>
+            {% endif %}
+        {% endfor %}
+
+        <!-- Nút Trang sau -->
+        <li class="page-item {% if not pagination.has_next %}disabled{% endif %}">
+            {% if pagination.has_next %}
+            <a class="page-link rounded-2 d-inline-flex align-items-center justify-content-center gap-1 px-3 border-0 bg-light text-dark"
+               style="height: 30px;"
+               href="{{ url_for(endpoint, page=pagination.next_num, **filtered_args(request.args, 'page')) }}"
+               title="Trang sau">
+                <span class="d-none d-md-inline">Sau</span>
+                <i class="bi bi-chevron-right" style="font-size: 0.7rem;"></i>
+            </a>
+            {% else %}
+            <span class="page-link rounded-2 d-inline-flex align-items-center justify-content-center gap-1 px-3 border-0 bg-light text-secondary opacity-50"
+                  style="height: 30px;">
+                <span class="d-none d-md-inline">Sau</span>
+                <i class="bi bi-chevron-right" style="font-size: 0.7rem;"></i>
+            </span>
+            {% endif %}
+        </li>
+    </ul>
+</nav>
+{% endif %}
+{% endmacro %}

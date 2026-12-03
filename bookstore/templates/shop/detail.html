@@ -1,0 +1,99 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}{{ book.title }} - Nhà sách Sông Hương{% endblock %}
+
+{% block extra_head %}
+<style>
+  .detail-cover {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    background: #f8fafc;
+    border: 1px solid #dee2e6;
+    border-radius: 1rem;
+    overflow: hidden;
+  }
+  .detail-cover img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+  }
+  .detail-cover-placeholder {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="small mb-3">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ url_for('shop.index') }}">Sách</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('shop.index', category_id=book.category_id) }}">{{ book.category.name }}</a></li>
+        <li class="breadcrumb-item active">{{ book.title }}</li>
+    </ol>
+</nav>
+<div class="app-card p-3 p-lg-5">
+    <div class="row g-4 g-lg-5">
+        <div class="col-md-5">
+            <div class="detail-cover">
+                {% if book.cover_image %}
+                <img src="{{ url_for('static', filename='uploads/books/' + book.cover_image) }}" alt="{{ book.title }}">
+                {% else %}
+                <span class="detail-cover-placeholder text-secondary small flex-column gap-2"><i class="bi bi-book fs-1"></i>Ảnh bìa trống</span>
+                {% endif %}
+            </div>
+        </div>
+        <div class="col-md-7 d-flex flex-column">
+            <h1 class="h2 fw-bold">{{ book.title }}</h1>
+            <p class="text-secondary mb-3">Tác giả: <strong class="text-dark">{{ book.author }}</strong>
+                {% if book.publisher %} · {{ book.publisher }}{% endif %}
+                {% if book.publication_year %} · {{ book.publication_year }}{% endif %}
+            </p>
+            <div class="h3 book-price mb-3">{{ book.price | vnd }}</div>
+            <div class="d-flex flex-wrap gap-2 mb-4 pb-3 border-bottom">
+                <span class="badge text-bg-primary-subtle border border-primary-subtle text-primary">{{ book.category.name }}</span>
+                {% if book.stock > 0 %}<span class="badge text-bg-success-subtle border border-success-subtle text-success">Còn {{ book.stock }} cuốn</span>
+                {% else %}<span class="badge text-bg-danger-subtle border border-danger-subtle text-danger">Hết hàng</span>{% endif %}
+            </div>
+            <div class="mb-4">
+                <h2 class="h6 text-uppercase text-secondary fw-bold">Mô tả sách</h2>
+                <p class="text-secondary" style="white-space:pre-line">{{ book.description or "Chưa có mô tả chi tiết cho cuốn sách này." }}</p>
+            </div>
+
+            {% if book.stock > 0 and max_selectable > 0 %}
+            <form method="POST" action="{{ url_for('shop.add_to_cart') }}" class="mt-auto pt-3 border-top">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="book_id" value="{{ book.id }}">
+                <label class="form-label small fw-bold text-uppercase">Số lượng</label>
+                <div class="d-flex align-items-end flex-wrap gap-3 mb-3">
+                    <div class="qty-control">
+                        <button type="button" id="btn-minus">−</button>
+                        <input type="number" id="input-qty" name="quantity" value="1" min="1" max="{{ max_selectable }}" class="qty-value form-control border-0 rounded-0">
+                        <button type="button" id="btn-plus">+</button>
+                    </div>
+                    <span class="small text-secondary">tối đa <strong>{{ max_selectable }}</strong>{% if in_cart > 0 %} <span class="text-warning">(đã có {{ in_cart }} trong giỏ)</span>{% endif %}</span>
+                </div>
+                <button type="submit" class="btn btn-brand px-4 py-2"><i class="bi bi-bag-plus me-2"></i>Thêm vào giỏ hàng</button>
+            </form>
+            {% elif book.stock > 0 and max_selectable == 0 %}
+            <div class="alert alert-warning d-flex justify-content-between align-items-center mb-0"><span><i class="bi bi-exclamation-triangle me-2"></i>Bạn đã thêm toàn bộ số lượng tồn kho.</span><a class="fw-bold" href="{{ url_for('shop.view_cart') }}">Xem giỏ hàng</a></div>
+            {% else %}
+            <div class="alert alert-light border text-secondary text-center mb-0">Sản phẩm hiện đang hết hàng.</div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded',()=>{const m=document.getElementById('btn-minus'),p=document.getElementById('btn-plus'),q=document.getElementById('input-qty');if(q&&m&&p){const min=+q.min||1,max=+q.max||1;m.onclick=()=>q.value=Math.max(min,(+q.value||min)-1);p.onclick=()=>q.value=Math.min(max,(+q.value||min)+1);q.onchange=()=>q.value=Math.min(max,Math.max(min,+q.value||min));}});
+</script>
+{% endblock %}

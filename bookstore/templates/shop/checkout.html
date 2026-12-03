@@ -1,0 +1,247 @@
+{% extends "layouts/base.html" %}
+{% from "macros/components.html" import render_field %}
+
+{% block title %}Đặt hàng - Nhà sách Sông Hương{% endblock %}
+
+{% block extra_head %}
+<style>
+  /* 1. Tối ưu Label & Input */
+  .checkout-form .form-label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--ink, #1e293b);
+    margin-bottom: 0.4rem;
+  }
+
+  .checkout-form .form-control {
+    border-radius: 10px;
+    padding: 0.65rem 0.9rem;
+    font-size: 0.92rem;
+    border-color: var(--line, #e2e8f0);
+  }
+
+  .checkout-form .form-control:focus {
+    border-color: var(--brand, #157347);
+    box-shadow: 0 0 0 3px rgba(21, 115, 71, 0.12);
+  }
+
+  .checkout-form textarea.form-control {
+    min-height: 84px;
+    resize: vertical;
+  }
+
+  /* 2. Sửa lỗi bố cục & màu sắc hộp chọn Phương thức thanh toán */
+  .payment-methods-group .form-check {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.85rem 1.1rem;
+    border: 1.5px solid var(--line, #e2e8f0);
+    border-radius: 12px;
+    background-color: #ffffff;
+    margin-bottom: 0.75rem !important; /* Ép khoảng cách tách rời 2 ô */
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .payment-methods-group .form-check:last-child {
+    margin-bottom: 0 !important;
+  }
+
+  .payment-methods-group .form-check:hover {
+    border-color: #cbd5e1;
+    background-color: #f8fafc;
+  }
+
+  /* Trạng thái khi được chọn: đồng bộ màu xanh thương hiệu */
+  .payment-methods-group .form-check:has(.form-check-input:checked) {
+    border-color: var(--brand, #157347);
+    background-color: rgba(21, 115, 71, 0.06); /* Xanh lá cực nhạt thay vì xanh dương */
+  }
+
+  .payment-methods-group .form-check-input {
+    margin-left: 0 !important; /* Reset margin âm mặc định của Bootstrap */
+    margin-top: 0 !important;
+    width: 1.15em;
+    height: 1.15em;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .payment-methods-group .form-check-input:checked {
+    background-color: var(--brand, #157347);
+    border-color: var(--brand, #157347);
+  }
+
+  .payment-methods-group .form-check-label {
+    font-weight: 500;
+    font-size: 0.92rem;
+    color: var(--ink, #1e293b);
+    cursor: pointer;
+    width: 100%;
+    margin-bottom: 0;
+  }
+
+  /* 3. Cố định cột tóm tắt đơn hàng không bị Navbar che khuất khi cuộn */
+  .sticky-summary {
+    position: sticky;
+    top: 88px; /* Điều chỉnh khớp với chiều cao thanh header của bạn */
+    z-index: 10;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="py-4">
+  <!-- Tiêu đề & nút quay lại -->
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+    <div>
+      <h1 class="h4 fw-bold mb-1">Hoàn tất đơn hàng</h1>
+      <p class="text-sm text-secondary mb-0">
+        Điền thông tin nhận hàng bên dưới để Nhà sách Sông Hương giao sách đến bạn.
+      </p>
+    </div>
+    <a
+      href="{{ url_for('shop.view_cart') }}"
+      class="btn btn-light border rounded-3 px-3 py-2 text-decoration-none fw-medium d-inline-flex align-items-center gap-2 text-sm"
+      style="color: var(--brand)"
+    >
+      <i class="bi bi-arrow-left"></i>
+      <span>Quay lại giỏ hàng</span>
+    </a>
+  </div>
+
+  <div class="row g-4 align-items-start">
+    <!-- Cột Trái: Form thông tin giao hàng (7 cols) -->
+    <div class="col-lg-7">
+      <div class="app-card bg-white border rounded-4 shadow-sm overflow-hidden checkout-form">
+        <div class="card-header bg-white border-bottom py-3 px-4">
+          <h2 class="h6 fw-bold mb-0">Thông tin người nhận</h2>
+        </div>
+
+        <div class="p-4">
+          <form method="POST" action="{{ url_for('shop.checkout') }}" novalidate>
+            {{ form.hidden_tag() }}
+
+            <!-- Họ tên (Giữ nguyên 1 dòng để không vỡ placeholder) -->
+            <div class="mb-3">
+              {{ render_field(form.customer_name, placeholder="Ví dụ: Nguyễn Văn An") }}
+            </div>
+
+            <!-- SĐT & Email -->
+            <div class="row g-3 mb-3">
+              <div class="col-md-6">
+                {{ render_field(form.customer_phone, placeholder="Ví dụ: 0912 345 678") }}
+              </div>
+              <div class="col-md-6">
+                {{ render_field(form.customer_email, placeholder="ban@example.com") }}
+              </div>
+            </div>
+
+            <!-- Địa chỉ giao hàng (Giữ nguyên 1 dòng) -->
+            <div class="mb-3">
+              {{ render_field(form.shipping_address, placeholder="Số nhà, tên đường, phường/xã, quận/huyện, tỉnh/thành...") }}
+            </div>
+
+            <!-- Ghi chú (Giữ nguyên 1 dòng) -->
+            <div class="mb-4">
+              {{ render_field(form.note, placeholder="Ví dụ: Giao giờ hành chính, gọi trước khi giao...") }}
+            </div>
+
+            <!-- Phương thức thanh toán -->
+            <div class="border-top pt-4 mb-4 payment-methods-group">
+              {{ render_field(form.payment_method) }}
+            </div>
+
+            <!-- Nút xác nhận (Full width trên mobile, gọn gàng bên phải trên desktop) -->
+            <div class="d-flex justify-content-end pt-2">
+              <button
+                type="submit"
+                class="btn btn-brand w-100 w-sm-auto px-4 py-2.5 rounded-3 fw-semibold d-inline-flex align-items-center justify-content-center gap-2"
+              >
+                <span>Xác nhận đặt hàng</span>
+                <i class="bi bi-arrow-right"></i>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cột Phải: Tóm tắt đơn hàng (5 cols) -->
+    <aside class="col-lg-5">
+      <div class="order-summary-card bg-white border rounded-4 shadow-sm overflow-hidden sticky-summary">
+        <div class="card-header bg-white border-bottom py-3 px-4 d-flex align-items-center justify-content-between">
+          <h2 class="h6 fw-bold mb-0">Đơn hàng của bạn</h2>
+          <span class="badge bg-light text-secondary border fw-medium">
+            {{ items|length }} đầu sách
+          </span>
+        </div>
+
+        <!-- Danh sách sách kèm ảnh bìa thu nhỏ -->
+        <div class="px-4 py-2" style="max-height: 320px; overflow-y: auto">
+          {% for item in items %}
+          <div class="d-flex align-items-center justify-content-between gap-3 py-3 {% if not loop.last %}border-bottom{% endif %}">
+            <div class="d-flex align-items-center gap-3 min-w-0">
+              <div class="flex-shrink-0" style="width: 44px; height: 60px">
+                {% if item.book.cover_image %}
+                <img
+                  src="{{ url_for('static', filename='uploads/books/' + item.book.cover_image) }}"
+                  class="w-100 h-100 rounded-2 border shadow-xs"
+                  style="object-fit: cover"
+                  alt="{{ item.book.title }}"
+                />
+                {% else %}
+                <div class="w-100 h-100 bg-light rounded-2 border d-flex align-items-center justify-content-center">
+                  <i class="bi bi-book text-secondary"></i>
+                </div>
+                {% endif %}
+              </div>
+              <div class="min-w-0">
+                <div class="fw-semibold text-dark text-sm text-truncate" title="{{ item.book.title }}">
+                  {{ item.book.title }}
+                </div>
+                <div class="text-xs text-secondary mt-1">
+                  Số lượng: <span class="fw-medium text-dark">{{ item.quantity }}</span>
+                </div>
+              </div>
+            </div>
+            <span class="fw-semibold text-dark text-sm text-nowrap">
+              {{ item.subtotal | vnd }}
+            </span>
+          </div>
+          {% endfor %}
+        </div>
+
+        <!-- Bảng tính tiền -->
+        <div class="p-4 bg-light border-top text-sm">
+          <div class="d-flex justify-content-between mb-2">
+            <span class="text-secondary">Tạm tính</span>
+            <span class="fw-semibold text-dark">{{ subtotal | vnd }}</span>
+          </div>
+
+          <div class="d-flex justify-content-between align-items-start mb-3">
+            <div>
+              <span class="text-secondary">Phí giao hàng</span>
+              <div class="text-xs text-success mt-0.5">
+                <i class="bi bi-check-circle-fill me-1"></i>Miễn phí cho đơn từ 200.000 đ
+              </div>
+            </div>
+            <span class="fw-semibold {% if shipping_fee == 0 %}text-success{% else %}text-dark{% endif %}">
+              {% if shipping_fee == 0 %}Miễn phí{% else %}{{ shipping_fee | vnd }}{% endif %}
+            </span>
+          </div>
+
+          <!-- Tổng thanh toán -->
+          <div class="d-flex justify-content-between align-items-center border-top pt-3 mt-2">
+            <span class="fw-bold text-dark fs-6">Tổng thanh toán</span>
+            <span class="h5 fw-bold mb-0" style="color: var(--brand)">
+              {{ total_amount | vnd }}
+            </span>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+{% endblock %}
