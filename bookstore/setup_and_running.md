@@ -111,3 +111,17 @@ Sau khi server khởi động thành công tại `http://127.0.0.1:5000/`:
    - **Cách khắc phục:** Kiểm tra thư mục `static/uploads/books/` đã được tạo hay chưa. Hệ thống tự động gọi `os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)` khi khởi động `app.py`.
 4. **Lỗi `CSRF token missing or invalid` khi submit form:**
    - **Cách khắc phục:** Trong mọi form POST, đảm bảo đã đưa thẻ `{{ form.hidden_tag() }}` hoặc `<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">` vào bên trong `<form method="POST">`.
+
+
+
+
+cách chạy bookstore:
+1. cd /Users/nguyenthutrang/pmnm-hocphan
+source .venv/bin/activate
+cd bookstore
+export PYTHONPATH=..
+python3 -m flask --app app run --debug --port 5002
+
+2. python3 -m pip install -r requirements.txt
+python3 -m flask --app app db upgrade
+PYTHONPATH=.. python3 -c "from seed import seed; seed()"
