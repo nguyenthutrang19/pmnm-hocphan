@@ -20,7 +20,7 @@
     .book-form-wrap .form-label {
         font-size: 0.8rem;
         font-weight: 600;
-        color: #334155;
+        color: var(--ink);
         margin-bottom: 0.35rem;
     }
     .book-form-wrap .form-control,
@@ -28,12 +28,12 @@
         font-size: 0.82rem;
         border-radius: 0.5rem;
         padding: 0.5rem 0.75rem;
-        border-color: #dee2e6;
+        border-color: var(--line);
     }
     .book-form-wrap .form-control:focus,
     .book-form-wrap .form-select:focus {
-        border-color: #196150;
-        box-shadow: 0 0 0 0.2rem rgba(25, 97, 80, 0.12);
+        border-color: #789c8d;
+        box-shadow: 0 0 0 0.2rem rgba(84, 125, 112, 0.16);
     }
     .cover-preview-box {
         position: relative;
@@ -42,7 +42,7 @@
         aspect-ratio: 3 / 4;
         margin: 0 auto 0.85rem;
         background: #ffffff;
-        border: 1px dashed #cbd5e1;
+        border: 1px dashed #cbd8ce;
         border-radius: 0.75rem;
         overflow: hidden;
     }
@@ -60,7 +60,7 @@
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        color: #64748b;
+        color: var(--muted);
     }
 </style>
 {% endblock %}
@@ -80,7 +80,7 @@
     <!-- Card Form chính -->
     <div class="card kpi-card border-0 shadow-sm rounded-3 overflow-hidden">
         <div class="card-header bg-white border-bottom py-2.5 px-4 d-flex align-items-center gap-2">
-            <i class="bi {% if is_edit %}bi-pencil-square{% else %}bi-journal-plus{% endif %}" style="color: #196150;"></i>
+            <i class="bi {% if is_edit %}bi-pencil-square{% else %}bi-journal-plus{% endif %}" style="color: var(--brand);"></i>
             <h2 class="mb-0 fw-bold text-dark" style="font-size: 0.9rem;">
                 {% if is_edit %}Chỉnh sửa thông tin sách{% else %}Thông tin đầu sách mới{% endif %}
             </h2>
@@ -177,7 +177,7 @@
                             </div>
 
                             {% if is_edit %}
-                            <div class="mt-1 fw-medium" style="font-size: 0.72rem; color: #196150;">
+                            <div class="mt-1 fw-medium" style="font-size: 0.72rem; color: var(--brand);">
                                 Bỏ trống nếu muốn giữ nguyên ảnh hiện tại
                             </div>
                             {% endif %}

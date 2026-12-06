@@ -8,14 +8,14 @@
 {% block extra_head %}
 <style>
     .order-status-tabs {
-        border-bottom: 1px solid #e2e8f0;
+        border-bottom: 1px solid var(--line);
         scrollbar-width: none; /* Ẩn thanh cuộn trên Firefox */
     }
     .order-status-tabs::-webkit-scrollbar {
         display: none; /* Ẩn thanh cuộn trên Chrome/Safari */
     }
     .order-status-tabs .nav-link {
-        color: #64748b;
+        color: var(--muted);
         background: transparent !important;
         border: none;
         border-bottom: 2px solid transparent;
@@ -25,23 +25,23 @@
         transition: color 0.2s ease, border-color 0.2s ease;
     }
     .order-status-tabs .nav-link:hover {
-        color: #196150;
-        border-bottom-color: rgba(25, 97, 80, 0.35);
+        color: var(--brand);
+        border-bottom-color: rgba(84, 125, 112, 0.35);
     }
     .order-status-tabs .nav-link.active {
-        color: #196150 !important;
-        border-bottom-color: #196150;
+        color: var(--brand) !important;
+        border-bottom-color: var(--brand);
         font-weight: 600;
     }
     .order-status-tabs .tab-count {
-        background-color: #f1f5f9;
-        color: #64748b;
+        background-color: var(--bs-light);
+        color: var(--muted);
         padding: 0.25em 0.6em;
         transition: background-color 0.2s ease, color 0.2s ease;
     }
     .order-status-tabs .nav-link.active .tab-count {
-        background-color: rgba(25, 97, 80, 0.12);
-        color: #196150;
+        background-color: var(--brand-soft);
+        color: var(--brand-dark);
     }
 </style>
 {% endblock %}
@@ -150,7 +150,7 @@
             <tbody>
                 {% for order in orders %}
                 <tr onclick="window.location='{{ url_for('admin.order_detail', id=order.id) }}';" style="cursor: pointer;">
-                    <td class="ps-4 py-3 fw-bold" style="color: #196150;">#{{ order.id }}</td>
+                    <td class="ps-4 py-3 fw-bold" style="color: var(--brand);">#{{ order.id }}</td>
                     <td class="py-3 text-secondary text-nowrap">
                         <span class="d-inline-flex align-items-center gap-2">
                             <i class="bi bi-calendar3" style="font-size: 0.75rem;"></i>
@@ -193,7 +193,7 @@
         <div class="text-dark">
             Tổng cộng: <span class="fw-bold">{{ filter_total_count }} đơn</span>
             <span class="text-secondary mx-2">·</span>
-            Giá trị: <span class="fw-bold" style="color: #196150;">{{ filter_total_amount | vnd }}</span>
+            Giá trị: <span class="fw-bold" style="color: var(--brand);">{{ filter_total_amount | vnd }}</span>
         </div>
     </div>
 

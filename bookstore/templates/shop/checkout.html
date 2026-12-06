@@ -9,7 +9,7 @@
   .checkout-form .form-label {
     font-size: 0.85rem;
     font-weight: 600;
-    color: var(--ink, #1e293b);
+    color: var(--ink, #2d3934);
     margin-bottom: 0.4rem;
   }
 
@@ -17,12 +17,12 @@
     border-radius: 10px;
     padding: 0.65rem 0.9rem;
     font-size: 0.92rem;
-    border-color: var(--line, #e2e8f0);
+    border-color: var(--line, #dfe6df);
   }
 
   .checkout-form .form-control:focus {
-    border-color: var(--brand, #157347);
-    box-shadow: 0 0 0 3px rgba(21, 115, 71, 0.12);
+    border-color: var(--brand, #547d70);
+    box-shadow: 0 0 0 3px rgba(84, 125, 112, 0.16);
   }
 
   .checkout-form textarea.form-control {
@@ -36,7 +36,7 @@
     align-items: center;
     gap: 0.75rem;
     padding: 0.85rem 1.1rem;
-    border: 1.5px solid var(--line, #e2e8f0);
+    border: 1.5px solid var(--line, #dfe6df);
     border-radius: 12px;
     background-color: #ffffff;
     margin-bottom: 0.75rem !important; /* Ép khoảng cách tách rời 2 ô */
@@ -49,14 +49,14 @@
   }
 
   .payment-methods-group .form-check:hover {
-    border-color: #cbd5e1;
-    background-color: #f8fafc;
+    border-color: #b9c9bd;
+    background-color: var(--canvas);
   }
 
   /* Trạng thái khi được chọn: đồng bộ màu xanh thương hiệu */
   .payment-methods-group .form-check:has(.form-check-input:checked) {
-    border-color: var(--brand, #157347);
-    background-color: rgba(21, 115, 71, 0.06); /* Xanh lá cực nhạt thay vì xanh dương */
+    border-color: var(--brand, #547d70);
+    background-color: var(--brand-soft);
   }
 
   .payment-methods-group .form-check-input {
@@ -69,14 +69,14 @@
   }
 
   .payment-methods-group .form-check-input:checked {
-    background-color: var(--brand, #157347);
-    border-color: var(--brand, #157347);
+    background-color: var(--brand, #547d70);
+    border-color: var(--brand, #547d70);
   }
 
   .payment-methods-group .form-check-label {
     font-weight: 500;
     font-size: 0.92rem;
-    color: var(--ink, #1e293b);
+    color: var(--ink, #2d3934);
     cursor: pointer;
     width: 100%;
     margin-bottom: 0;

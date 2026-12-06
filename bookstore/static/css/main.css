@@ -1,15 +1,36 @@
 @import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap');
 
 :root {
-  --brand: #176b5b;
-  --brand-dark: #105447;
-  --brand-soft: #e7f2ee;
-  --ink: #1e2926;
-  --muted: #6c7a76;
-  --surface: #ffffff;
-  --canvas: #f5f7f5;
-  --line: #e4eae6;
-  --shadow: 0 4px 20px rgba(23, 59, 51, 0.05);
+  --brand: #547d70;
+  --brand-dark: #3e6659;
+  --brand-soft: #e7efea;
+  --ink: #2d3934;
+  --muted: #66766e;
+  --surface: #fffefa;
+  --canvas: #f3f5f0;
+  --line: #dfe6df;
+  --shadow: 0 4px 20px rgba(48, 70, 59, 0.07);
+
+  --bs-primary: var(--brand);
+  --bs-primary-rgb: 84, 125, 112;
+  --bs-secondary: var(--muted);
+  --bs-secondary-rgb: 102, 118, 110;
+  --bs-success: #5f806b;
+  --bs-success-rgb: 95, 128, 107;
+  --bs-danger: #a8645a;
+  --bs-danger-rgb: 168, 100, 90;
+  --bs-warning: #a9854e;
+  --bs-warning-rgb: 169, 133, 78;
+  --bs-info: #658491;
+  --bs-info-rgb: 101, 132, 145;
+  --bs-light: #f1f3ee;
+  --bs-light-rgb: 241, 243, 238;
+  --bs-dark: var(--ink);
+  --bs-dark-rgb: 45, 57, 52;
+  --bs-body-color: var(--ink);
+  --bs-body-bg: var(--canvas);
+  --bs-border-color: var(--line);
+  --bs-white-rgb: 255, 254, 250;
 }
 
 *,
@@ -22,6 +43,8 @@ body {
   font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;
   color: var(--ink);
   background: var(--canvas);
+  --bs-body-color: var(--ink);
+  --bs-body-bg: var(--canvas);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -50,9 +73,9 @@ a {
 }
 
 .site-navbar {
-  background: rgba(255, 255, 255, 0.96);
+  background: rgba(255, 254, 250, 0.96);
   border-bottom: 1px solid var(--line);
-  box-shadow: 0 3px 16px rgba(34, 57, 49, 0.04);
+  box-shadow: 0 3px 16px rgba(48, 70, 59, 0.05);
 }
 
 .site-navbar .navbar {
@@ -74,8 +97,8 @@ a {
   width: 40px;
   height: 40px;
   border-radius: 12px;
-  background: linear-gradient(145deg, #23836e, #105447);
-  box-shadow: 0 6px 14px rgba(23, 107, 91, 0.2);
+  background: linear-gradient(145deg, #719789, var(--brand-dark));
+  box-shadow: 0 6px 14px rgba(62, 102, 89, 0.2);
 }
 
 .site-navbar .nav-link {
@@ -92,7 +115,7 @@ a {
 
 .site-navbar .btn-outline-secondary {
   --bs-btn-color: var(--brand);
-  --bs-btn-border-color: #b8d4ca;
+  --bs-btn-border-color: #b9cec3;
   --bs-btn-hover-bg: var(--brand);
   --bs-btn-hover-border-color: var(--brand);
   --bs-btn-hover-color: #fff;
@@ -106,8 +129,8 @@ a {
   padding: clamp(1.5rem, 4vw, 3.25rem);
   border-radius: 20px;
   color: #fff;
-  background: radial-gradient(circle at 82% 12%, rgba(255, 255, 255, 0.17), transparent 28%), linear-gradient(120deg, #174f43, #267662);
-  box-shadow: 0 14px 34px rgba(23, 79, 67, 0.16);
+  background: radial-gradient(circle at 82% 12%, rgba(255, 255, 255, 0.17), transparent 28%), linear-gradient(120deg, #3e6154, #688b78);
+  box-shadow: 0 14px 34px rgba(62, 97, 84, 0.16);
 }
 
 .shop-intro h1 {
@@ -116,13 +139,13 @@ a {
 }
 
 .shop-intro .text-success {
-  color: #b9e5d4 !important;
+  color: #d7e8dc !important;
   letter-spacing: 0.1em;
 }
 
 .shop-intro p,
 .shop-intro-note small {
-  color: #d3e7df !important;
+  color: #e2ece4 !important;
 }
 
 .shop-intro-note {
@@ -144,7 +167,7 @@ a {
 }
 
 .filter-card {
-  box-shadow: 0 4px 16px rgba(34, 57, 49, 0.04);
+  box-shadow: 0 4px 16px rgba(48, 70, 59, 0.05);
 }
 
 .btn-brand {
@@ -167,7 +190,7 @@ a {
 
 .form-control,
 .form-select {
-  border-color: #d8e1dc;
+  border-color: #d5dfd7;
   border-radius: 8px;
   color: var(--ink);
   font-size: 0.85rem;
@@ -180,8 +203,8 @@ a {
 
 .form-control:focus,
 .form-select:focus {
-  border-color: #64a895;
-  box-shadow: 0 0 0 0.2rem rgba(23, 107, 91, 0.12);
+  border-color: #789c8d;
+  box-shadow: 0 0 0 0.2rem rgba(84, 125, 112, 0.16);
 }
 
 /* ================= BOOK CARDS ================= */
@@ -191,19 +214,19 @@ a {
   border-radius: 14px;
   overflow: hidden;
   background: #fff;
-  box-shadow: 0 4px 16px rgba(34, 57, 49, 0.04);
+  box-shadow: 0 4px 16px rgba(48, 70, 59, 0.05);
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .book-card:hover {
   transform: translateY(-4px);
-  box-shadow: 0 14px 28px rgba(34, 57, 49, 0.1);
+  box-shadow: 0 14px 28px rgba(48, 70, 59, 0.12);
 }
 
 .book-cover,
 .book-cover-placeholder {
   height: 250px;
-  background: #edf2ef;
+  background: #edf1ec;
   object-fit: cover;
 }
 
@@ -224,7 +247,7 @@ a {
 }
 
 .book-price {
-  color: #a64b37;
+  color: #946152;
   font-weight: 700;
   letter-spacing: -0.02em;
 }
@@ -236,12 +259,12 @@ a {
 
 /* ================= TABLES & PAGINATION ================= */
 .table {
-  --bs-table-hover-bg: #f7faf8;
+  --bs-table-hover-bg: #f1f4ef;
   font-size: 0.82rem;
 }
 
 .table thead th {
-  background: #f6f8f7;
+  background: #f1f3ee;
   color: #697771;
   font-size: 0.7rem;
   font-weight: 700;
@@ -256,14 +279,14 @@ a {
 }
 
 .table-hover tbody tr:hover {
-  --bs-table-bg-state: #f7faf8;
+  --bs-table-bg-state: #f1f4ef;
 }
 
 .qty-control {
   display: inline-flex;
   align-items: center;
   overflow: hidden;
-  border: 1px solid #d5dfd9;
+  border: 1px solid #d5dfd7;
   border-radius: 8px;
   background: #fff;
 }
@@ -292,7 +315,7 @@ a {
 }
 
 .site-footer {
-  background: #fff;
+  background: var(--surface);
   border-top: 1px solid var(--line);
 }
 
@@ -305,7 +328,7 @@ a {
 }
 
 .breadcrumb {
-  --bs-breadcrumb-divider-color: #a1aea8;
+  --bs-breadcrumb-divider-color: #93a198;
 }
 
 .breadcrumb-item a {
@@ -349,8 +372,8 @@ a {
 .admin-sidebar {
   width: 256px;
   min-height: 100vh;
-  background: #173c35;
-  color: #d9e8e2;
+  background: #354f45;
+  color: #e0e9e3;
 }
 
 .admin-sidebar .border-bottom {
@@ -358,7 +381,7 @@ a {
 }
 
 .admin-sidebar .text-secondary {
-  color: #9bb8ad !important;
+  color: #b7c9bd !important;
 }
 
 .admin-sidebar .nav-link {
@@ -368,7 +391,7 @@ a {
   padding: 0.65rem 0.85rem;
   margin-bottom: 0.2rem;
   border-radius: 10px;
-  color: #d1e1db;
+  color: #e0e9e3;
   font-size: 0.85rem;
   font-weight: 500;
   transition: background-color 0.15s ease, color 0.15s ease;
@@ -376,7 +399,7 @@ a {
 
 .admin-sidebar .nav-link:hover,
 .admin-sidebar .nav-link.active {
-  background: #275b4f;
+  background: #4a6b5d;
   color: #ffffff;
 }
 
@@ -416,23 +439,23 @@ a {
 
 /* Status Badges */
 .status-pending {
-  background: #fff3df !important;
-  color: #945d08 !important;
+  background: #f6ecd9 !important;
+  color: #795c25 !important;
 }
 
 .status-shipping {
-  background: #e5f1f5 !important;
-  color: #276078 !important;
+  background: #e4edf0 !important;
+  color: #42636d !important;
 }
 
 .status-complete {
-  background: #e5f3ec !important;
-  color: #276445 !important;
+  background: #e3eee7 !important;
+  color: #3f6953 !important;
 }
 
 .status-cancelled {
-  background: #f9e9e8 !important;
-  color: #9b4039 !important;
+  background: #f2e6e3 !important;
+  color: #8b5147 !important;
 }
 
 .cover-preview {

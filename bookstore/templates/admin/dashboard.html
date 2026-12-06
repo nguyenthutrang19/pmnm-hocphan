@@ -188,8 +188,8 @@
                     datasets: [{
                         label: 'Doanh thu',
                         data: {{ chart_values | tojson }},
-                        backgroundColor: '#1e293b',
-                        hoverBackgroundColor: '#0f172a',
+                        backgroundColor: '#547d70',
+                        hoverBackgroundColor: '#3e6659',
                         borderRadius: 6,
                         maxBarThickness: 28
                     }]
@@ -200,7 +200,7 @@
                     plugins: {
                         legend: { display: false },
                         tooltip: {
-                            backgroundColor: '#0f172a',
+                            backgroundColor: '#354f45',
                             padding: 8,
                             cornerRadius: 6,
                             callbacks: {
@@ -215,18 +215,18 @@
                             beginAtZero: true,
                             border: { display: false },
                             ticks: {
-                                color: '#64748b',
+                                color: '#66766e',
                                 font: { size: 11 },
                                 callback: function(value) {
                                     return (value / 1000).toLocaleString('vi-VN') + 'k';
                                 }
                             },
-                            grid: { color: '#f1f5f9' }
+                            grid: { color: '#dfe6df' }
                         },
                         x: {
                             border: { display: false },
                             ticks: {
-                                color: '#64748b',
+                                color: '#66766e',
                                 font: { size: 11 }
                             },
                             grid: { display: false }
